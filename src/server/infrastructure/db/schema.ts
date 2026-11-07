@@ -23,6 +23,7 @@ import {
   TIPOS_REMATE,
 } from "../../domain/entities/remate.ts";
 import { USER_ROLES } from "../../domain/entities/user.ts";
+import { ESTADOS_VENTA } from "../../domain/entities/venta.ts";
 
 const tsvector = customType<{ data: string }>({
   dataType: () => "tsvector",
@@ -31,7 +32,8 @@ const tsvector = customType<{ data: string }>({
 export const tipoInmuebleEnum = pgEnum("tipo_inmueble", TIPOS_INMUEBLE);
 export const estadoRemateEnum = pgEnum("estado_remate", ESTADOS_REMATE);
 export const tipoRemateEnum = pgEnum("tipo_remate", TIPOS_REMATE);
-export const servicioSolicitadoEnum = pgEnum("servicio_solicitado", SERVICIOS_SOLICITADOS);
+export const estadoVentaEnum = pgEnum("estado_venta", ESTADOS_VENTA);
+export const servicioSolicitadoEnum =pgEnum("servicio_solicitado", SERVICIOS_SOLICITADOS);
 export const userRoleEnum = pgEnum("user_role", USER_ROLES);
 
 // Better Auth (usePlural: true): users, sessions, accounts, verifications
@@ -163,6 +165,46 @@ export const remates = pgTable(
 
 export type RemateRow = typeof remates.$inferSelect;
 export type NewRemateRow = typeof remates.$inferInsert;
+
+/** Ventas directas de inmuebles: zona independiente de los remates. */
+export const ventas = pgTable(
+  "ventas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: varchar("slug", { length: 160 }).notNull(),
+    nombre: varchar("nombre", { length: 200 }).notNull(),
+    descripcion: text("descripcion").notNull(),
+    departamento: varchar("departamento", { length: 80 }).notNull(),
+    ciudad: varchar("ciudad", { length: 120 }).notNull(),
+    municipio: varchar("municipio", { length: 120 }).notNull(),
+    direccion: varchar("direccion", { length: 255 }),
+    tipoInmueble: tipoInmuebleEnum("tipo_inmueble").notNull(),
+    precio: numeric("precio", { precision: 14, scale: 2 }).notNull(),
+    area: numeric("area", { precision: 10, scale: 2 }),
+    habitaciones: integer("habitaciones"),
+    banos: integer("banos"),
+    estado: estadoVentaEnum("estado").notNull().default("disponible"),
+    imagenes: jsonb("imagenes").$type<string[]>().notNull().default([]),
+    imagenPrincipal: text("imagen_principal"),
+    activo: boolean("activo").notNull().default(true),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+    createdBy: uuid("created_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+  },
+  (t) => [
+    uniqueIndex("ventas_slug_uidx").on(t.slug),
+    index("ventas_ubicacion_idx").on(t.departamento, t.ciudad, t.municipio),
+    index("ventas_estado_activo_idx").on(t.estado, t.activo),
+    index("ventas_precio_idx").on(t.precio),
+  ],
+);
+
+export type VentaRow = typeof ventas.$inferSelect;
 
 export const resenas = pgTable(
   "resenas",

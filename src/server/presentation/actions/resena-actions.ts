@@ -37,6 +37,7 @@ function revalidateResenas() {
   // El promedio y la mejor reseña también se ven en las tarjetas de la home y del listado.
   revalidatePath("/");
   revalidatePath("/remates");
+  revalidatePath("/remates-judiciales/[zona]", "page");
   revalidatePath("/remates/[slug]", "page");
   revalidatePath("/admin/remates/[id]/editar", "page");
 }

@@ -51,6 +51,9 @@ const listPublicEntries = new ListPublicRemateEntries(remateRepository);
 function revalidateRemates(slug?: string) {
   revalidatePath("/");
   revalidatePath("/remates");
+  // Páginas SEO por zona (Bucaramanga, Floridablanca, …) y el sitemap, que decide cuáles se indexan.
+  revalidatePath("/remates-judiciales/[zona]", "page");
+  revalidatePath("/sitemap.xml");
   revalidatePath("/admin");
   revalidatePath("/admin/remates");
   if (slug) revalidatePath(`/remates/${slug}`);

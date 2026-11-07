@@ -10,18 +10,15 @@ import {
   TextArea,
   TextField,
 } from "@heroui/react";
-import { Controller, type Control, type FieldPath } from "react-hook-form";
-import type { RemateFormValues } from "../schemas/remate-form-schema";
+import { Controller, type Control, type FieldPath, type FieldValues } from "react-hook-form";
 
-type FieldName = FieldPath<RemateFormValues>;
-
-interface BaseProps {
-  control: Control<RemateFormValues>;
-  name: FieldName;
+interface BaseProps<T extends FieldValues> {
+  control: Control<T>;
+  name: FieldPath<T>;
   label: string;
 }
 
-export function FormText({
+export function FormText<T extends FieldValues>({
   control,
   name,
   label,
@@ -30,7 +27,7 @@ export function FormText({
   required,
   onValueChange,
   prefix,
-}: BaseProps & {
+}: BaseProps<T> & {
   placeholder?: string;
   type?: string;
   required?: boolean;
@@ -76,13 +73,13 @@ export function FormText({
   );
 }
 
-export function FormTextArea({
+export function FormTextArea<T extends FieldValues>({
   control,
   name,
   label,
   placeholder,
   rows = 6,
-}: BaseProps & { placeholder?: string; rows?: number }) {
+}: BaseProps<T> & { placeholder?: string; rows?: number }) {
   return (
     <Controller
       control={control}
@@ -107,7 +104,7 @@ export function FormTextArea({
   );
 }
 
-export function FormNumber({
+export function FormNumber<T extends FieldValues>({
   control,
   name,
   label,
@@ -115,7 +112,7 @@ export function FormNumber({
   currency,
   required,
   maxValue,
-}: BaseProps & {
+}: BaseProps<T> & {
   placeholder?: string;
   currency?: boolean;
   required?: boolean;
@@ -154,7 +151,7 @@ export function FormNumber({
   );
 }
 
-export function FormSelect({
+export function FormSelect<T extends FieldValues>({
   control,
   name,
   label,
@@ -163,7 +160,7 @@ export function FormSelect({
   isDisabled,
   required,
   onValueChange,
-}: BaseProps & {
+}: BaseProps<T> & {
   options: readonly { value: string; label: string }[];
   placeholder: string;
   isDisabled?: boolean;

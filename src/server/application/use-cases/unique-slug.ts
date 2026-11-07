@@ -1,13 +1,17 @@
-import type { RemateRepository } from "../../domain/repositories/remate-repository.ts";
-
 const MAX_ATTEMPTS = 50;
+
+/** Lo único que necesita para buscar un slug libre (lo cumplen remates y ventas). */
+interface SlugLookup {
+  slugExists(slug: string): Promise<boolean>;
+}
 
 /** Devuelve `base`, o `base-2`, `base-3`... hasta encontrar un slug libre. */
 export async function findAvailableSlug(
-  remates: RemateRepository,
+  remates: SlugLookup,
   base: string,
+  fallback = "remate",
 ): Promise<string> {
-  const root = base || "remate";
+  const root = base || fallback;
 
   if (!(await remates.slugExists(root))) return root;
 

@@ -10,6 +10,7 @@ import { ListOrphanImages } from "../../application/use-cases/list-orphan-images
 import { DEFAULT_ORPHAN_MIN_AGE_MINUTES } from "../../application/use-cases/orphan-images.ts";
 import { db } from "../../infrastructure/db/client.ts";
 import { DrizzleRemateRepository } from "../../infrastructure/repositories/drizzle-remate-repository.ts";
+import { DrizzleVentaRepository } from "../../infrastructure/repositories/drizzle-venta-repository.ts";
 import { S3ImageStorage } from "../../infrastructure/services/storage.ts";
 import { requireAdmin } from "../auth/require-admin.ts";
 import { deleteOrphanImagesSchema } from "../validators/upload-schema.ts";
@@ -23,10 +24,11 @@ const minAgeMinutes =
     : DEFAULT_ORPHAN_MIN_AGE_MINUTES;
 
 const storage = new S3ImageStorage();
-const remateRepository = new DrizzleRemateRepository(db);
+// Una imagen está en uso si la referencia un remate o una venta directa.
+const imageRefSources = [new DrizzleRemateRepository(db), new DrizzleVentaRepository(db)];
 
-const listOrphanImages = new ListOrphanImages(storage, remateRepository, minAgeMinutes);
-const deleteOrphanImages = new DeleteOrphanImages(storage, remateRepository, minAgeMinutes);
+const listOrphanImages = new ListOrphanImages(storage, imageRefSources, minAgeMinutes);
+const deleteOrphanImages = new DeleteOrphanImages(storage, imageRefSources, minAgeMinutes);
 
 export async function listOrphanImagesAction(): Promise<ActionResult<ListOrphanImagesOutput>> {
   try {

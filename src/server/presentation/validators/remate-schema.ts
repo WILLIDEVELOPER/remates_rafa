@@ -9,11 +9,11 @@ import {
 } from "../../domain/entities/remate.ts";
 import type { ListRematesInput } from "../../application/dtos/remate-dto.ts";
 
-const MAX_PRECIO = 999_999_999_999;
-const MAX_AREA = 99_999_999;
+export const MAX_PRECIO = 999_999_999_999;
+export const MAX_AREA = 99_999_999;
 
 // Una imagen es una URL https (p. ej. del seed) o una key creada por la subida al bucket.
-const imageRefSchema = z
+export const imageRefSchema = z
   .string()
   .trim()
   .max(500)
@@ -22,7 +22,7 @@ const imageRefSchema = z
     "Referencia de imagen no válida.",
   );
 
-const emptyToUndefined = (value: unknown) =>
+export const emptyToUndefined = (value: unknown) =>
   value === "" || value === null ? undefined : value;
 
 // ---------------------------------------------------------------------------
@@ -122,14 +122,14 @@ export const relatedRematesSchema = z.object({
 // inválido se ignora en vez de romper la página)
 // ---------------------------------------------------------------------------
 
-const firstValue = (value: unknown) =>
+export const firstValue = (value: unknown) =>
   emptyToUndefined(Array.isArray(value) ? value[0] : value);
 
-const optionalText = z
+export const optionalText = z
   .preprocess(firstValue, z.string().trim().max(120).optional())
   .catch(undefined);
 
-const optionalNumber = (max: number) =>
+export const optionalNumber = (max: number) =>
   z
     .preprocess(
       (value) => {
@@ -140,7 +140,7 @@ const optionalNumber = (max: number) =>
     )
     .catch(undefined);
 
-function csvEnum<const T extends readonly [string, ...string[]]>(values: T) {
+export function csvEnum<const T extends readonly [string, ...string[]]>(values: T) {
   return z.preprocess(
     (value) => {
       const parts = (Array.isArray(value) ? value : [value])

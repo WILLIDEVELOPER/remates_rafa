@@ -2,7 +2,10 @@ import { ExternalLink, MapPin } from "lucide-react";
 import { formatLocation } from "@/lib/format";
 import type { RemateDto } from "@/server/application/dtos/remate-dto";
 
-export function RemateLocation({ remate }: { remate: RemateDto }) {
+/** Sirve para remates y para ventas directas: solo necesita los datos de ubicación. */
+type LocationSource = Pick<RemateDto, "nombre" | "direccion" | "municipio" | "ciudad" | "departamento">;
+
+export function RemateLocation({ remate }: { remate: LocationSource }) {
   const query = [remate.direccion, remate.municipio, remate.ciudad, remate.departamento, "Colombia"]
     .filter(Boolean)
     .join(", ");

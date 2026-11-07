@@ -6,6 +6,11 @@ export {
   updateRemateAction,
   createRemateAction,
 } from "@/server/presentation/actions/remate-actions";
+export {
+  createVentaAction,
+  deleteVentaAction,
+  updateVentaAction,
+} from "@/server/presentation/actions/venta-actions";
 export { deleteOrphanImagesAction } from "@/server/presentation/actions/image-actions";
 export { createImageUploadsAction } from "@/server/presentation/actions/upload-actions";
 export {

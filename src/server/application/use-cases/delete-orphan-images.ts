@@ -1,18 +1,17 @@
 import { InvalidRemateError } from "../../domain/errors/invalid-remate-error.ts";
 import { isUploadedImageKey } from "../../domain/entities/remate.ts";
-import type { RemateRepository } from "../../domain/repositories/remate-repository.ts";
 import type { ImageStorage } from "../../domain/services/image-storage.ts";
 import type { DeleteOrphanImagesOutput } from "../dtos/orphan-image-dto.ts";
-import { scanOrphans } from "./orphan-images.ts";
+import { scanOrphans, type ImageRefSource } from "./orphan-images.ts";
 
 export class DeleteOrphanImages {
   private readonly storage: ImageStorage;
-  private readonly remates: RemateRepository;
+  private readonly sources: ImageRefSource[];
   private readonly minAgeMinutes: number;
 
-  constructor(storage: ImageStorage, remates: RemateRepository, minAgeMinutes: number) {
+  constructor(storage: ImageStorage, sources: ImageRefSource[], minAgeMinutes: number) {
     this.storage = storage;
-    this.remates = remates;
+    this.sources = sources;
     this.minAgeMinutes = minAgeMinutes;
   }
 
@@ -26,7 +25,7 @@ export class DeleteOrphanImages {
       throw new InvalidRemateError("Hay referencias de imagen no válidas.");
     }
 
-    const { orphans } = await scanOrphans(this.storage, this.remates, this.minAgeMinutes);
+    const { orphans } = await scanOrphans(this.storage, this.sources, this.minAgeMinutes);
     const requested = keys ? new Set(keys) : null;
 
     const toDelete = requested
