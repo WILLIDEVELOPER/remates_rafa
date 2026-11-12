@@ -132,7 +132,11 @@ export function RematesTable({ remates }: { remates: RemateDto[] }) {
                           {remate.nombre}
                         </Link>
                         <span className="max-w-64 truncate text-xs text-muted">/{remate.slug}</span>
-                        <RatingSummary promedio={remate.calificacionPromedio} count={remate.calificacionesCount} />
+                        <RatingSummary
+                          promedio={remate.calificacionPromedio}
+                          count={remate.calificacionesCount}
+                          total={remate.resenasTotal}
+                        />
                       </div>
                     </div>
                   </Table.Cell>

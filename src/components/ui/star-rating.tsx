@@ -47,19 +47,32 @@ export function StarRating({
   );
 }
 
-/** Promedio + conteo bajo las estrellas: "4,6 (12)". Sin reseñas calificadas muestra "Sin reseñas". */
+/**
+ * Promedio + conteo bajo las estrellas: "4,6 (12)". Sin reseñas calificadas muestra "Sin reseñas
+ * aún", salvo que se indique `total` y haya reseñas sin calificar (las anteriores a las estrellas).
+ */
 export function RatingSummary({
   promedio,
   count,
+  total,
   size = "sm",
   className,
 }: {
   promedio: number | null;
   count: number;
+  /** Todas las reseñas, calificadas o no; `null`/ausente si no se conoce. */
+  total?: number | null;
   size?: StarSize;
   className?: string;
 }) {
   if (promedio === null || count === 0) {
+    if (total) {
+      return (
+        <span className={cn("text-xs text-muted", className)}>
+          {total === 1 ? "1 reseña sin calificación" : `${total} reseñas sin calificación`}
+        </span>
+      );
+    }
     return <span className={cn("text-xs text-muted", className)}>Sin reseñas aún</span>;
   }
 

@@ -140,7 +140,7 @@ export async function adminListRematesAction(
   try {
     await requireAdmin();
     const input = listRematesParamsSchema.parse(params ?? {});
-    return ok(await listRemates.execute(input));
+    return ok(await listRemates.execute({ ...input, conTotalResenas: true }));
   } catch (error) {
     return fail(error);
   }

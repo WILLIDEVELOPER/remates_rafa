@@ -13,6 +13,7 @@ export function resolveImageUrl(reference: string): string {
 export function toRemateDto(
   remate: Remate,
   mejorResena: PublicResenaDto | null = null,
+  resenasTotal: number | null = null,
 ): RemateDto {
   return {
     id: remate.id,
@@ -45,6 +46,7 @@ export function toRemateDto(
     createdBy: remate.createdBy,
     calificacionPromedio: remate.calificacionPromedio,
     calificacionesCount: remate.calificacionesCount,
+    resenasTotal,
     mejorResena,
   };
 }

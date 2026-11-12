@@ -46,6 +46,11 @@ export interface RemateDto {
   /** `null` mientras el remate no tenga reseñas calificadas. */
   calificacionPromedio: number | null;
   calificacionesCount: number;
+  /**
+   * Todas sus reseñas, calificadas o no (`calificacionesCount` solo cuenta las calificadas).
+   * `null` en los listados que no lo piden (`conTotalResenas`).
+   */
+  resenasTotal: number | null;
   /** Su mejor reseña, solo en los listados que la piden (`conMejorResena`); `null` en el resto. */
   mejorResena: PublicResenaDto | null;
 }
@@ -64,6 +69,8 @@ export interface ListRematesInput {
   activo?: boolean;
   /** Adjunta a cada remate su mejor reseña (una consulta extra para toda la página). */
   conMejorResena?: boolean;
+  /** Adjunta a cada remate su total de reseñas, también las que no tienen calificación. */
+  conTotalResenas?: boolean;
   sort?: RemateSort;
   page?: number;
   pageSize?: number;

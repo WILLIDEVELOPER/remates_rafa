@@ -26,4 +26,9 @@ export interface ResenaRepository {
    * reciente) entre las que tienen al menos `minCalificacion`. Los remates sin una así no aparecen.
    */
   findBestByRemates(remateIds: string[], minCalificacion: number): Promise<Resena[]>;
+  /**
+   * Total de reseñas de cada remate, con o sin calificación. Los remates sin reseñas no
+   * aparecen en el resultado.
+   */
+  countByRemates(remateIds: string[]): Promise<Map<string, number>>;
 }

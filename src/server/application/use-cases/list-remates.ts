@@ -54,8 +54,20 @@ export class ListRemates {
         )
       : new Map();
 
+    // Una sola consulta para toda la página; sin repositorio de reseñas no se consulta.
+    const totales =
+      input.conTotalResenas && this.resenas
+        ? await this.resenas.countByRemates(items.map((remate) => remate.id))
+        : null;
+
     return {
-      items: items.map((remate) => toRemateDto(remate, mejores.get(remate.id) ?? null)),
+      items: items.map((remate) =>
+        toRemateDto(
+          remate,
+          mejores.get(remate.id) ?? null,
+          totales ? (totales.get(remate.id) ?? 0) : null,
+        ),
+      ),
       total,
       page,
       pageSize,

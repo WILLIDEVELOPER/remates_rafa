@@ -87,6 +87,18 @@ export class DrizzleResenaRepository implements ResenaRepository {
       .orderBy(resenas.remateId, desc(resenas.calificacion), desc(resenas.createdAt));
   }
 
+  async countByRemates(remateIds: string[]): Promise<Map<string, number>> {
+    if (remateIds.length === 0) return new Map();
+
+    const rows = await this.db
+      .select({ remateId: resenas.remateId, total: count() })
+      .from(resenas)
+      .where(inArray(resenas.remateId, remateIds))
+      .groupBy(resenas.remateId);
+
+    return new Map(rows.map((row) => [row.remateId, row.total]));
+  }
+
   async listByRemate(remateId: string, limit?: number): Promise<Paginated<Resena>> {
     const query = this.db
       .select()
