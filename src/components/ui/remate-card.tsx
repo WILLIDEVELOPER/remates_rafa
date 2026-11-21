@@ -69,6 +69,7 @@ export function RemateCard({
             <RatingSummary
               promedio={remate.calificacionPromedio}
               count={remate.calificacionesCount}
+              total={remate.resenasTotal}
               className="mt-0.5"
             />
           </div>

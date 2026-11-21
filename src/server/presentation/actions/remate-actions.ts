@@ -68,7 +68,9 @@ export async function listRematesAction(
 ): Promise<ActionResult<ListRematesOutput>> {
   try {
     const input = listRematesParamsSchema.parse(params ?? {});
-    return ok(await listRemates.execute({ ...input, activo: true, conMejorResena: true }));
+    return ok(
+      await listRemates.execute({ ...input, activo: true, conMejorResena: true, conTotalResenas: true }),
+    );
   } catch (error) {
     return fail(error);
   }
@@ -82,6 +84,7 @@ export async function getFeaturedRematesAction(
       destacado: true,
       activo: true,
       conMejorResena: true,
+      conTotalResenas: true,
       pageSize: limit,
     });
     return ok(items);

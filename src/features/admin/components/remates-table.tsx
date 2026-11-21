@@ -177,7 +177,12 @@ export function RematesTable({ remates }: { remates: RemateDto[] }) {
                     </Switch>
                   </Table.Cell>
                   <Table.Cell>
-                    <span className="text-sm whitespace-nowrap text-muted">{formatDate(remate.createdAt)}</span>
+                    <div className="flex flex-col">
+                      <span className="text-sm whitespace-nowrap text-muted">{formatDate(remate.createdAt)}</span>
+                      <span className="text-xs whitespace-nowrap text-muted">
+                        {remate.fechaRemate ? `Remate: ${formatDate(remate.fechaRemate)}` : "Remate: sin fecha"}
+                      </span>
+                    </div>
                   </Table.Cell>
                   <Table.Cell>
                     <Dropdown>

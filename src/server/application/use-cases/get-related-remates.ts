@@ -29,6 +29,16 @@ export class GetRelatedRemates {
       related.map((remate) => remate.id),
     );
 
-    return related.map((remate) => toRemateDto(remate, mejores.get(remate.id) ?? null));
+    const totales = this.resenas
+      ? await this.resenas.countByRemates(related.map((remate) => remate.id))
+      : null;
+
+    return related.map((remate) =>
+      toRemateDto(
+        remate,
+        mejores.get(remate.id) ?? null,
+        totales ? (totales.get(remate.id) ?? 0) : null,
+      ),
+    );
   }
 }
