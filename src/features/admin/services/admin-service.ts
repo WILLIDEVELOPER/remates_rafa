@@ -18,3 +18,4 @@ export {
   updateResenaAction,
 } from "@/server/presentation/actions/resena-actions";
 export { setContactRequestReadAction } from "@/server/presentation/actions/contact-actions";
+export { setUserStatusAction } from "@/server/presentation/actions/user-actions";

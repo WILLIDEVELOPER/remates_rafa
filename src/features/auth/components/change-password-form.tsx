@@ -12,9 +12,12 @@ import {
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { Controller, type Control } from "react-hook-form";
-import { MIN_NEW_PASSWORD_LENGTH } from "@/server/presentation/validators/auth-schema";
 import { useChangePasswordForm } from "../hooks/use-change-password-form";
-import type { ChangePasswordFormValues } from "../schemas/change-password-schema";
+import {
+  MIN_PASSWORD_LENGTH,
+  type ChangePasswordFormValues,
+  type PasswordAudience,
+} from "../schemas/change-password-schema";
 
 interface PasswordFieldProps {
   control: Control<ChangePasswordFormValues>;
@@ -68,8 +71,8 @@ function PasswordField({ control, name, label, autoComplete, description }: Pass
   );
 }
 
-export function ChangePasswordForm() {
-  const { form, formError, success, onSubmit } = useChangePasswordForm();
+export function ChangePasswordForm({ audience = "admin" }: { audience?: PasswordAudience }) {
+  const { form, formError, success, onSubmit } = useChangePasswordForm(audience);
   const { control, formState } = form;
 
   return (
@@ -108,7 +111,7 @@ export function ChangePasswordForm() {
         name="newPassword"
         label="Nueva contraseña"
         autoComplete="new-password"
-        description={`Mínimo ${MIN_NEW_PASSWORD_LENGTH} caracteres.`}
+        description={`Mínimo ${MIN_PASSWORD_LENGTH[audience]} caracteres.`}
       />
       <PasswordField
         control={control}

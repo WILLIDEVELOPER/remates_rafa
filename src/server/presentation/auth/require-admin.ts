@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { cache } from "react";
-import { isAdminRole, type UserRole } from "../../domain/entities/user.ts";
+import { isAdminRole, type AdminRole } from "../../domain/entities/user.ts";
 import { UnauthorizedError } from "../../domain/errors/unauthorized-error.ts";
 import { auth } from "../../infrastructure/services/auth.ts";
 
@@ -8,7 +8,7 @@ export interface AdminSession {
   userId: string;
   name: string;
   email: string;
-  role: UserRole;
+  role: AdminRole;
 }
 
 /** Sesión del administrador actual, o `null` si no hay sesión o el rol no alcanza. */

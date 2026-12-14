@@ -14,6 +14,8 @@
     "db:seed:remates": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local src/server/infrastructure/db/seed.ts",
     "db:seed:admin": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local src/server/infrastructure/db/seed-admin.ts",
     "db:admin-password": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local src/server/infrastructure/db/set-admin-password.ts",
+    "db:delete-user": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local src/server/infrastructure/db/delete-user.ts",
+    "db:seed:analytics": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local src/server/infrastructure/db/seed-analytics.ts",
     "typecheck": "tsc --noEmit",
     "storage:cors": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local src/server/infrastructure/services/set-bucket-cors.ts"
   },

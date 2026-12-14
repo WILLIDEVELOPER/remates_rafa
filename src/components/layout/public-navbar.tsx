@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/branding/logo";
+import { NavbarAccount, NavbarAccountMobile } from "./navbar-account";
 import { LinkButton } from "@/components/ui/link-button";
 import { NAV_LINKS, SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -71,6 +72,7 @@ export function PublicNavbar() {
             <Phone className="size-5" />
             <span className="text-sm">{SITE.phoneDisplay}</span>
           </a>
+          <NavbarAccount />
           <LinkButton href="/remates" className="h-10 px-5 font-medium">
             Ver Remates
             <ChevronRight className="size-4 transition-all duration-300 group-hover:translate-x-0.5" />
@@ -117,6 +119,8 @@ export function PublicNavbar() {
                     {link.title}
                   </Link>
                 ))}
+                <Separator className="my-2 bg-foreground/15" />
+                <NavbarAccountMobile onNavigate={drawer.close} />
               </Drawer.Body>
 
               <Drawer.Footer className="flex-col items-stretch gap-3">

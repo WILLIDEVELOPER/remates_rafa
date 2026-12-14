@@ -57,6 +57,41 @@
       "when": 1794083000505,
       "tag": "0007_ventas_directas",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797034965068,
+      "tag": "0008_rol_usuario_cliente",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797034977544,
+      "tag": "0009_rol_por_defecto_usuario",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797035768166,
+      "tag": "0010_cuentas_clientes",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797038891529,
+      "tag": "0011_eventos",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797041127656,
+      "tag": "0012_indices_usuarios",
+      "breakpoints": true
     }
   ]
 }

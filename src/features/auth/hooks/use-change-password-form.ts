@@ -4,8 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
-  changePasswordFormSchema,
+  changePasswordFormSchemas,
   type ChangePasswordFormValues,
+  type PasswordAudience,
 } from "../schemas/change-password-schema";
 import { changePassword } from "../services/auth-service";
 
@@ -15,12 +16,12 @@ const EMPTY_VALUES: ChangePasswordFormValues = {
   confirmPassword: "",
 };
 
-export function useChangePasswordForm() {
+export function useChangePasswordForm(audience: PasswordAudience) {
   const [formError, setFormError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
   const form = useForm<ChangePasswordFormValues>({
-    resolver: zodResolver(changePasswordFormSchema),
+    resolver: zodResolver(changePasswordFormSchemas[audience]),
     defaultValues: EMPTY_VALUES,
   });
 
@@ -28,7 +29,7 @@ export function useChangePasswordForm() {
     setFormError(null);
     setSuccess(false);
 
-    const result = await changePassword(values);
+    const result = await changePassword(values, audience);
 
     if (result.ok) {
       form.reset(EMPTY_VALUES);

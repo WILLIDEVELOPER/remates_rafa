@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, ExternalLink, Handshake, ImageOff, Inbox, LayoutDashboard } from "lucide-react";
+import { Building2, ChartColumn, ExternalLink, Handshake, ImageOff, Inbox, LayoutDashboard, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,8 @@ const NAV_ITEMS = [
   { title: "Remates", href: "/admin/remates", icon: Building2 },
   { title: "Ventas directas", href: "/admin/ventas", icon: Handshake },
   { title: "Solicitudes", href: "/admin/solicitudes", icon: Inbox, badge: true },
+  { title: "Analítica", href: "/admin/analitica", icon: ChartColumn },
+  { title: "Clientes", href: "/admin/clientes", icon: Users },
   { title: "Imágenes huérfanas", href: "/admin/imagenes", icon: ImageOff },
 ] as const;
 

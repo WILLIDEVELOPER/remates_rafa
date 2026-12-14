@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ListVentasOutput, VentaDto } from "../../application/dtos/venta-dto.ts";
+import { lockProtectedContent } from "../../application/mappers/protected-content.ts";
 import { CreateVenta } from "../../application/use-cases/create-venta.ts";
 import { DeleteVenta } from "../../application/use-cases/delete-venta.ts";
 import { GetVentaById, GetVentaBySlug } from "../../application/use-cases/get-venta.ts";
@@ -10,6 +11,7 @@ import { UpdateVenta } from "../../application/use-cases/update-venta.ts";
 import { db } from "../../infrastructure/db/client.ts";
 import { DrizzleVentaRepository } from "../../infrastructure/repositories/drizzle-venta-repository.ts";
 import { requireAdmin } from "../auth/require-admin.ts";
+import { getUserSession } from "../auth/require-user.ts";
 import {
   createVentaSchema,
   listVentasParamsSchema,
@@ -43,7 +45,9 @@ function revalidateVentas(slug?: string) {
 export async function listVentasAction(params: unknown): Promise<ActionResult<ListVentasOutput>> {
   try {
     const input = listVentasParamsSchema.parse(params ?? {});
-    return ok(await listVentas.execute({ ...input, activo: true }));
+    const result = await listVentas.execute({ ...input, activo: true });
+    // Los listados viven en páginas cacheadas (no pueden depender de la sesión): siempre bloqueados.
+    return ok({ ...result, items: result.items.map(lockProtectedContent) });
   } catch (error) {
     return fail(error);
   }
@@ -51,7 +55,9 @@ export async function listVentasAction(params: unknown): Promise<ActionResult<Li
 
 export async function getVentaBySlugAction(slug: string): Promise<ActionResult<VentaDto>> {
   try {
-    return ok(await getVentaBySlug.execute(ventaSlugSchema.parse(slug)));
+    const venta = await getVentaBySlug.execute(ventaSlugSchema.parse(slug));
+    // Dirección, mapa y fotos adicionales solo para quien tiene sesión; el resto lo ve cualquiera.
+    return ok((await getUserSession()) ? venta : lockProtectedContent(venta));
   } catch (error) {
     return fail(error);
   }

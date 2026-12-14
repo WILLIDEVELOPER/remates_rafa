@@ -39,6 +39,8 @@ export function toRemateDto(
     imagenPrincipalUrl: remate.imagenPrincipal
       ? resolveImageUrl(remate.imagenPrincipal)
       : null,
+    ubicacionBloqueada: false,
+    fotosOcultas: 0,
     destacado: remate.destacado,
     activo: remate.activo,
     createdAt: remate.createdAt.toISOString(),

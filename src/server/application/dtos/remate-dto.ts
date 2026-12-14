@@ -36,6 +36,10 @@ export interface RemateDto {
   /** URLs listas para mostrar, en el mismo orden que `imagenes`. */
   imagenUrls: string[];
   imagenPrincipalUrl: string | null;
+  /** Verdadero si dirección y mapa están ocultos por falta de sesión (ver `PROTECTED_CONTENT`). */
+  ubicacionBloqueada: boolean;
+  /** Cuántas fotos adicionales se ocultaron por falta de sesión. */
+  fotosOcultas: number;
   destacado: boolean;
   activo: boolean;
   /** ISO 8601 */

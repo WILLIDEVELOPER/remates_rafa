@@ -125,7 +125,12 @@ export default async function VentaDetailPage({ params }: PageProps<"/ventas-dir
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-12">
-          <RemateGallery images={venta.imagenUrls} nombre={venta.nombre} />
+          <RemateGallery
+            images={venta.imagenUrls}
+            nombre={venta.nombre}
+            hiddenCount={venta.fotosOcultas}
+            unlockNext={`/ventas-directas/${venta.slug}`}
+          />
           <VentaSpecs venta={venta} />
           <section aria-labelledby="descripcion" className="flex flex-col gap-4">
             <h2 id="descripcion" className="text-xl font-medium tracking-tight">
@@ -133,7 +138,7 @@ export default async function VentaDetailPage({ params }: PageProps<"/ventas-dir
             </h2>
             <p className="leading-relaxed whitespace-pre-line text-muted">{venta.descripcion}</p>
           </section>
-          <RemateLocation remate={venta} />
+          <RemateLocation remate={venta} next={`/ventas-directas/${venta.slug}`} />
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">

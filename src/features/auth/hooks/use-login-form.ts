@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { loginFormSchema, type LoginFormValues } from "../schemas/login-schema";
-import { login } from "../services/auth-service";
+import { login, type LoginAudience } from "../services/auth-service";
 
-export function useLoginForm(next?: string) {
+export function useLoginForm(audience: LoginAudience, next?: string) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -19,7 +19,7 @@ export function useLoginForm(next?: string) {
   const onSubmit = form.handleSubmit(async (values) => {
     setFormError(null);
 
-    const result = await login(values, next);
+    const result = await login(values, audience, next);
 
     if (result.ok) {
       router.replace(result.data.redirectTo);

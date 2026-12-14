@@ -1,6 +1,7 @@
 import { PublicFooter } from "@/components/layout/public-footer";
 import { PublicNavbar } from "@/components/layout/public-navbar";
 import { WhatsappButton } from "@/components/layout/whatsapp-button";
+import { PageViewTracker } from "@/features/analytics";
 
 export default function PublicLayout({ children }: LayoutProps<"/">) {
   return (
@@ -11,6 +12,7 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
       >
         Saltar al contenido
       </a>
+      <PageViewTracker />
       <PublicNavbar />
       <main id="contenido" className="flex-1">
         {children}

@@ -13,14 +13,17 @@ import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { Controller } from "react-hook-form";
 import { useLoginForm } from "../hooks/use-login-form";
+import type { LoginAudience } from "../services/auth-service";
 
 interface LoginFormProps {
   next?: string;
+  /** Panel administrativo (por defecto) o cuenta de cliente. */
+  audience?: LoginAudience;
 }
 
-export function LoginForm({ next }: LoginFormProps) {
+export function LoginForm({ next, audience = "admin" }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
-  const { form, formError, onSubmit } = useLoginForm(next);
+  const { form, formError, onSubmit } = useLoginForm(audience, next);
   const { control, formState } = form;
 
   return (

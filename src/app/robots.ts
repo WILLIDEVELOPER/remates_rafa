@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // /api/images/ queda abierto para que los buscadores y redes sociales lean las fotos.
-      disallow: ["/admin", "/api/auth"],
+      disallow: ["/admin", "/api/auth", "/mi-cuenta"],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
     host: baseUrl,

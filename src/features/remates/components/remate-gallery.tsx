@@ -4,14 +4,19 @@ import { Button, Modal, useOverlayState } from "@heroui/react";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { UnlockPrompt } from "@/components/ui/unlock-prompt";
 import { cn } from "@/lib/utils";
 
 interface RemateGalleryProps {
   images: string[];
   nombre: string;
+  /** Fotos adicionales ocultas por falta de sesión (0 si se ven todas). */
+  hiddenCount?: number;
+  /** Ruta a la que se vuelve tras crear la cuenta o iniciar sesión. */
+  unlockNext?: string;
 }
 
-export function RemateGallery({ images, nombre }: RemateGalleryProps) {
+export function RemateGallery({ images, nombre, hiddenCount = 0, unlockNext = "/" }: RemateGalleryProps) {
   const [index, setIndex] = useState(0);
   const lightbox = useOverlayState();
 
@@ -78,6 +83,14 @@ export function RemateGallery({ images, nombre }: RemateGalleryProps) {
             </li>
           ))}
         </ul>
+      ) : null}
+
+      {hiddenCount > 0 ? (
+        <UnlockPrompt
+          title={`${hiddenCount} ${hiddenCount === 1 ? "foto más" : "fotos más"} de este inmueble`}
+          description="Crea una cuenta gratis para ver la galería completa."
+          next={unlockNext}
+        />
       ) : null}
 
       <Modal.Backdrop variant="blur" isOpen={lightbox.isOpen} onOpenChange={lightbox.setOpen}>

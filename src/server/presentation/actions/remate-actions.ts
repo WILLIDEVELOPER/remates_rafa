@@ -7,6 +7,7 @@ import type {
   RemateDto,
 } from "../../application/dtos/remate-dto.ts";
 import type { DepartamentoCount } from "../../domain/repositories/remate-repository.ts";
+import { lockProtectedContent } from "../../application/mappers/protected-content.ts";
 import { CreateRemate } from "../../application/use-cases/create-remate.ts";
 import { DeleteRemate } from "../../application/use-cases/delete-remate.ts";
 import { ListPublicRemateEntries } from "../../application/use-cases/list-public-remate-entries.ts";
@@ -22,6 +23,7 @@ import { db } from "../../infrastructure/db/client.ts";
 import { DrizzleRemateRepository } from "../../infrastructure/repositories/drizzle-remate-repository.ts";
 import { DrizzleResenaRepository } from "../../infrastructure/repositories/drizzle-resena-repository.ts";
 import { requireAdmin } from "../auth/require-admin.ts";
+import { getUserSession } from "../auth/require-user.ts";
 import {
   createRemateSchema,
   listRematesParamsSchema,
@@ -68,9 +70,14 @@ export async function listRematesAction(
 ): Promise<ActionResult<ListRematesOutput>> {
   try {
     const input = listRematesParamsSchema.parse(params ?? {});
-    return ok(
-      await listRemates.execute({ ...input, activo: true, conMejorResena: true, conTotalResenas: true }),
-    );
+    const result = await listRemates.execute({
+      ...input,
+      activo: true,
+      conMejorResena: true,
+      conTotalResenas: true,
+    });
+    // Los listados viven en páginas cacheadas (no pueden depender de la sesión): siempre bloqueados.
+    return ok({ ...result, items: result.items.map(lockProtectedContent) });
   } catch (error) {
     return fail(error);
   }
@@ -87,7 +94,7 @@ export async function getFeaturedRematesAction(
       conTotalResenas: true,
       pageSize: limit,
     });
-    return ok(items);
+    return ok(items.map(lockProtectedContent));
   } catch (error) {
     return fail(error);
   }
@@ -97,7 +104,9 @@ export async function getRemateBySlugAction(
   slug: string,
 ): Promise<ActionResult<RemateDto>> {
   try {
-    return ok(await getRemateBySlug.execute(remateSlugSchema.parse(slug)));
+    const remate = await getRemateBySlug.execute(remateSlugSchema.parse(slug));
+    // Dirección, mapa y fotos adicionales solo para quien tiene sesión; el resto lo ve cualquiera.
+    return ok((await getUserSession()) ? remate : lockProtectedContent(remate));
   } catch (error) {
     return fail(error);
   }
@@ -107,7 +116,8 @@ export async function getRelatedRematesAction(
   input: unknown,
 ): Promise<ActionResult<RemateDto[]>> {
   try {
-    return ok(await getRelatedRemates.execute(relatedRematesSchema.parse(input)));
+    const related = await getRelatedRemates.execute(relatedRematesSchema.parse(input));
+    return ok(related.map(lockProtectedContent));
   } catch (error) {
     return fail(error);
   }

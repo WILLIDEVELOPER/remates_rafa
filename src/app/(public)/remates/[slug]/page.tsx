@@ -126,7 +126,12 @@ export default async function RemateDetailPage({ params }: PageProps<"/remates/[
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-12">
-          <RemateGallery images={remate.imagenUrls} nombre={remate.nombre} />
+          <RemateGallery
+            images={remate.imagenUrls}
+            nombre={remate.nombre}
+            hiddenCount={remate.fotosOcultas}
+            unlockNext={`/remates/${remate.slug}`}
+          />
           <RemateSpecs remate={remate} />
           {remate.tipoRemate === "dian" ? (
             <DianRequirements
@@ -139,7 +144,7 @@ export default async function RemateDetailPage({ params }: PageProps<"/remates/[
             </h2>
             <p className="leading-relaxed whitespace-pre-line text-muted">{remate.descripcion}</p>
           </section>
-          <RemateLocation remate={remate} />
+          <RemateLocation remate={remate} next={`/remates/${remate.slug}`} />
           <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-surface-secondary" />}>
             <RemateReviews
               remateId={remate.id}

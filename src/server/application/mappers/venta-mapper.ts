@@ -21,6 +21,8 @@ export function toVentaDto(venta: Venta): VentaDto {
     imagenes: venta.imagenes,
     imagenUrls: venta.imagenes.map(resolveImageUrl),
     imagenPrincipalUrl: venta.imagenPrincipal ? resolveImageUrl(venta.imagenPrincipal) : null,
+    ubicacionBloqueada: false,
+    fotosOcultas: 0,
     activo: venta.activo,
     createdAt: venta.createdAt.toISOString(),
     updatedAt: venta.updatedAt.toISOString(),

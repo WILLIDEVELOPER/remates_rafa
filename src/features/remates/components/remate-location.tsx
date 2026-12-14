@@ -1,11 +1,42 @@
 import { ExternalLink, MapPin } from "lucide-react";
+import { UnlockPrompt } from "@/components/ui/unlock-prompt";
 import { formatLocation } from "@/lib/format";
 import type { RemateDto } from "@/server/application/dtos/remate-dto";
 
 /** Sirve para remates y para ventas directas: solo necesita los datos de ubicación. */
-type LocationSource = Pick<RemateDto, "nombre" | "direccion" | "municipio" | "ciudad" | "departamento">;
+type LocationSource = Pick<
+  RemateDto,
+  "nombre" | "direccion" | "municipio" | "ciudad" | "departamento" | "ubicacionBloqueada"
+>;
 
-export function RemateLocation({ remate }: { remate: LocationSource }) {
+interface RemateLocationProps {
+  remate: LocationSource;
+  /** Ruta a la que se vuelve tras crear la cuenta o iniciar sesión. */
+  next: string;
+}
+
+export function RemateLocation({ remate, next }: RemateLocationProps) {
+  const zone = formatLocation([remate.departamento, remate.ciudad, remate.municipio]).replaceAll(", ", " / ");
+
+  if (remate.ubicacionBloqueada) {
+    return (
+      <section aria-labelledby="ubicacion" className="flex flex-col gap-4">
+        <h2 id="ubicacion" className="text-xl font-medium tracking-tight">
+          Ubicación
+        </h2>
+        <p className="flex items-start gap-2 text-sm text-muted">
+          <MapPin className="mt-0.5 size-4 shrink-0" />
+          <span>{zone}</span>
+        </p>
+        <UnlockPrompt
+          title="Dirección exacta y mapa"
+          description="Crea una cuenta gratis para ver dónde queda el inmueble."
+          next={next}
+        />
+      </section>
+    );
+  }
+
   const query = [remate.direccion, remate.municipio, remate.ciudad, remate.departamento, "Colombia"]
     .filter(Boolean)
     .join(", ");
@@ -18,7 +49,7 @@ export function RemateLocation({ remate }: { remate: LocationSource }) {
       <p className="flex items-start gap-2 text-sm text-muted">
         <MapPin className="mt-0.5 size-4 shrink-0" />
         <span>
-          {formatLocation([remate.departamento, remate.ciudad, remate.municipio]).replaceAll(", ", " / ")}
+          {zone}
           {remate.direccion ? ` · ${remate.direccion}` : ""}
         </span>
       </p>

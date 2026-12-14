@@ -16,13 +16,14 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+import { EVENT_TYPES } from "../../domain/entities/analytics-event.ts";
 import { SERVICIOS_SOLICITADOS } from "../../domain/entities/contact-request.ts";
 import {
   ESTADOS_REMATE,
   TIPOS_INMUEBLE,
   TIPOS_REMATE,
 } from "../../domain/entities/remate.ts";
-import { USER_ROLES } from "../../domain/entities/user.ts";
+import { USER_ROLES, USER_STATUSES } from "../../domain/entities/user.ts";
 import { ESTADOS_VENTA } from "../../domain/entities/venta.ts";
 
 const tsvector = customType<{ data: string }>({
@@ -35,21 +36,50 @@ export const tipoRemateEnum = pgEnum("tipo_remate", TIPOS_REMATE);
 export const estadoVentaEnum = pgEnum("estado_venta", ESTADOS_VENTA);
 export const servicioSolicitadoEnum =pgEnum("servicio_solicitado", SERVICIOS_SOLICITADOS);
 export const userRoleEnum = pgEnum("user_role", USER_ROLES);
+export const eventTypeEnum = pgEnum("event_type", EVENT_TYPES);
+export const userStatusEnum = pgEnum("user_status", USER_STATUSES);
 
 // Better Auth (usePlural: true): users, sessions, accounts, verifications
-export const users = pgTable("users", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").notNull().default(false),
-  image: text("image"),
-  role: userRoleEnum("role").notNull().default("admin"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at")
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date()),
-});
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    emailVerified: boolean("email_verified").notNull().default(false),
+    image: text("image"),
+    // Por defecto un cliente sin privilegios; los administradores se crean por seed con rol explícito.
+    role: userRoleEnum("role").notNull().default("user"),
+    status: userStatusEnum("status").notNull().default("activo"),
+    // Último inicio de sesión y momento en que aceptó términos y política de privacidad.
+    lastLoginAt: timestamp("last_login_at"),
+    consentAt: timestamp("consent_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    index("users_created_at_idx").on(t.createdAt),
+    index("users_last_login_at_idx").on(t.lastLoginAt),
+    index("users_role_status_idx").on(t.role, t.status),
+    // Búsqueda por nombre o correo con ILIKE '%texto%' (pg_trgm, ver migración 0002).
+    index("users_name_trgm_idx").using("gin", t.name.op("gin_trgm_ops")),
+    index("users_email_trgm_idx").using("gin", t.email.op("gin_trgm_ops")),
+  ],
+);
+
+/** Contadores del limitador de intentos de las acciones públicas (ventana fija por clave). */
+export const actionRateLimits = pgTable(
+  "action_rate_limits",
+  {
+    key: varchar("key", { length: 200 }).primaryKey(),
+    count: integer("count").notNull(),
+    windowStart: timestamp("window_start").notNull().defaultNow(),
+  },
+  (t) => [index("action_rate_limits_window_start_idx").on(t.windowStart)],
+);
 
 export const sessions = pgTable(
   "sessions",
@@ -251,5 +281,32 @@ export const solicitudesContacto = pgTable(
   (t) => [
     index("solicitudes_contacto_created_at_idx").on(t.createdAt),
     index("solicitudes_contacto_remate_id_idx").on(t.remateId),
+  ],
+);
+
+/**
+ * Eventos de alcance (visitas, ingresos, registros). Solo datos mínimos: un identificador anónimo
+ * de visitante, la ruta y, en login/registro, el usuario. Sin IP, correo ni user-agent.
+ */
+export const events = pgTable(
+  "events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    sessionId: uuid("session_id").notNull(),
+    eventType: eventTypeEnum("event_type").notNull(),
+    path: varchar("path", { length: 200 }),
+    // Con zona horaria: los periodos semanal y mensual se calculan en hora de Colombia.
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // Conteos por tipo y periodo (visitas, ingresos, registros).
+    index("events_type_created_idx").on(t.eventType, t.createdAt),
+    index("events_created_idx").on(t.createdAt),
+    // Visitantes únicos y deduplicación de recargas.
+    index("events_session_created_idx").on(t.sessionId, t.createdAt),
+    // Páginas más vistas.
+    index("events_path_created_idx").on(t.path, t.createdAt),
+    index("events_user_idx").on(t.userId).where(sql`${t.userId} is not null`),
   ],
 );
